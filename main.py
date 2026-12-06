@@ -29,6 +29,19 @@ def check_gate(text):
         )
     if "\n" in text or "\r" in text:
         problems.append("entry must be a single line")
+    # After stripping, the entry must still be exactly one line: a
+    # line break smuggled in behind surrounding whitespace must fail.
+    if text.strip() and len(text.strip().splitlines()) != 1:
+        problems.append("entry must be a single line after strip")
+    # Reject invisible/zero-width characters that could hide content
+    # the judge never sees (U+200B, U+200C, U+200D, U+FEFF, U+00AD,
+    # U+2060, U+180E).
+    invisible = [c for c in text if c in "\u200b\u200c\u200d\ufeff\u00ad\u2060\u180e"]
+    if invisible:
+        problems.append(
+            "entry contains %d invisible/zero-width character(s)"
+            % len(invisible)
+        )
     return problems
 
 
